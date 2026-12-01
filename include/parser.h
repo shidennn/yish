@@ -4,6 +4,9 @@
 typedef struct{
 	char** args;
 	int argc;
+
+	int outputRedirect;
+	char* outputFile;
 }ParsedCommand;
 
 void freeParsedCommand(ParsedCommand* cmd);
