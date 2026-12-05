@@ -11,6 +11,9 @@ char* normalizeInput(const char* input) {
     for (size_t i = 0; input[i] != '\0'; i++) {
         if (input[i] == '>') {
             gCount++;
+            if (input[i+1] == '>') {
+                i++; // Skip the next '>' if it's a double '>'
+            }
         }
     }
 
@@ -22,6 +25,14 @@ char* normalizeInput(const char* input) {
     size_t i = 0, j = 0;
     while (input[i] != '\0') {
         if (input[i] == '>') {
+            if (input[i+1] == '>') {
+                normalizedInput[j++] = ' ';
+                normalizedInput[j++] = '>';
+                normalizedInput[j++] = '>';
+                normalizedInput[j++] = ' ';
+                i += 2; // Skip the next '>' since it's a double '>'
+                continue;
+            }
             normalizedInput[j++] = ' ';
             normalizedInput[j++] = '>';
             normalizedInput[j++] = ' ';

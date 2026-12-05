@@ -15,6 +15,7 @@ void freeParsedCommand(ParsedCommand* cmd){
     free(cmd->outputFile);
     cmd->outputFile = NULL;
     cmd->outputRedirect = 0;
+    cmd->outputAppend = 0;
 }
 
 int parse(char* input, ParsedCommand* cmd){
@@ -39,7 +40,8 @@ int parse(char* input, ParsedCommand* cmd){
 
     char* token = strtok(normalizedInput, " \t\n");
     while(token != NULL){
-        if (!strcmp(token, ">")){
+
+        if (strcmp(token, ">") == 0 || strcmp(token, ">>") == 0){
             if (cmd->outputRedirect){
                 printf("Multiple output redirections specified\n");
                 freeParsedCommand(cmd);
@@ -53,6 +55,7 @@ int parse(char* input, ParsedCommand* cmd){
                 return -1;
             }
             cmd->outputRedirect = 1;
+            cmd->outputAppend = (strcmp(token, ">>") == 0);
             token = strtok(NULL, " \t\n");
             if (token == NULL){
                 printf("Output redirection specified but no file provided\n");
@@ -68,6 +71,12 @@ int parse(char* input, ParsedCommand* cmd){
                 return -1;
             }
             strcpy(cmd->outputFile, token);
+            if (strcmp(token, ">") == 0 || strcmp(token, ">>") == 0) {
+                printf("invalid output file name\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
 
             token = strtok(NULL, " \t\n");
             if (token != NULL){

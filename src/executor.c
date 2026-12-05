@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include <fcntl.h>
 
 int executeCommand(ParsedCommand* cmd) {
     if (cmd == NULL || cmd->argc == 0 || cmd->args == NULL || cmd->args[0] == NULL) {
@@ -19,6 +20,27 @@ int executeCommand(ParsedCommand* cmd) {
 
     else if (pid == 0) {
         // child process
+        if (cmd->outputRedirect){
+            int flags = O_WRONLY | O_CREAT;
+            if (cmd->outputAppend) {
+                flags |= O_APPEND;
+            } else {
+                flags |= O_TRUNC;
+            }
+            
+            int fd = open(cmd->outputFile, flags, 0644);
+
+            if (fd == -1) {
+                perror("open");
+                exit(EXIT_FAILURE);
+            }
+            if (dup2(fd, STDOUT_FILENO) == -1) {
+                perror("dup2");
+                close(fd);
+                exit(EXIT_FAILURE);
+            }
+            close(fd);
+        }
         execvp(cmd->args[0], cmd->args);
         // if execvp is successful, it will erase the child process memory and replace it with the new program, so it will not return to this code.
         // for example if you run ls command it will replace that memory with /ls code and ls starts its own main function.

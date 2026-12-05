@@ -6,6 +6,7 @@ typedef struct{
 	int argc;
 
 	int outputRedirect;
+	int outputAppend;
 	char* outputFile;
 }ParsedCommand;
 
