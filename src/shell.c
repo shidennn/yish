@@ -34,12 +34,12 @@ void startShell() {
                 freeParsedCommand(&cmd);
                 continue;
             }
-            //fprintf(stderr, "Command: %s\n", cmd.args[0]);
-            //fprintf(stderr, "Is builtin: %d\n", isBuiltinCommand(&cmd));
+            // fprintf(stderr, "Command: %s\n", cmd.args[0]);
+            // fprintf(stderr, "Is builtin: %d\n", isBuiltinCommand(&cmd));
 
-            //printf("argc: %d\n", cmd.argc);
-            //printf("outputRedirect: %d\n", cmd.outputRedirect);
-            //printf("outputFile: %s\n", cmd.outputFile ? cmd.outputFile : "NULL");
+            // printf("argc: %d\n", cmd.argc);
+            // printf("outputRedirect: %d\n", cmd.outputRedirect);
+            // printf("outputFile: %s\n", cmd.outputFile ? cmd.outputFile : "NULL");
 
             // for (int i = 0; i < cmd.argc; i++) {
             //     printf("args[%d]: %s\n", i, cmd.args[i]);

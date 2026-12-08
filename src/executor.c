@@ -41,6 +41,20 @@ int executeCommand(ParsedCommand* cmd) {
             }
             close(fd);
         }
+
+         if (cmd->inputRedirect){
+            int fd = open(cmd->inputFile, O_RDONLY);
+            if (fd == -1) {
+                perror("open");
+                exit(EXIT_FAILURE);
+            }
+            if (dup2(fd, STDIN_FILENO) == -1) {
+                perror("dup2");
+                close(fd);
+                exit(EXIT_FAILURE);
+            }
+            close(fd);
+        }
         execvp(cmd->args[0], cmd->args);
         // if execvp is successful, it will erase the child process memory and replace it with the new program, so it will not return to this code.
         // for example if you run ls command it will replace that memory with /ls code and ls starts its own main function.

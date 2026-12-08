@@ -7,17 +7,17 @@ char* normalizeInput(const char* input) {
         return NULL;
     }
 
-    size_t gCount = 0; // '>' count
+    size_t operatorCount = 0; // '>' and '<' count
     for (size_t i = 0; input[i] != '\0'; i++) {
-        if (input[i] == '>') {
-            gCount++;
+        if (input[i] == '>' || input[i] == '<') {
+            operatorCount++;
             if (input[i+1] == '>') {
                 i++; // Skip the next '>' if it's a double '>'
             }
         }
     }
 
-    char* normalizedInput = malloc(strlen(input) + 2 * gCount + 1);
+    char* normalizedInput = malloc(strlen(input) + 2 * operatorCount + 1);
     if (normalizedInput == NULL) {
         return NULL;
     }
@@ -37,7 +37,14 @@ char* normalizeInput(const char* input) {
             normalizedInput[j++] = '>';
             normalizedInput[j++] = ' ';
             i++;
-        } else {
+        } 
+        else if (input[i] == '<') {
+            normalizedInput[j++] = ' ';
+            normalizedInput[j++] = '<';
+            normalizedInput[j++] = ' ';
+            i++;
+        }
+        else {
             normalizedInput[j++] = input[i++];
         }
     }

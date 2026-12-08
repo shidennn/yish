@@ -16,6 +16,9 @@ void freeParsedCommand(ParsedCommand* cmd){
     cmd->outputFile = NULL;
     cmd->outputRedirect = 0;
     cmd->outputAppend = 0;
+    free(cmd->inputFile);
+    cmd->inputFile = NULL;
+    cmd->inputRedirect = 0;
 }
 
 int parse(char* input, ParsedCommand* cmd){
@@ -63,6 +66,12 @@ int parse(char* input, ParsedCommand* cmd){
                 free(normalizedInput);
                 return -1;
             }
+            if (strcmp(token, ">") == 0 || strcmp(token, ">>") == 0 || strcmp(token, "<") == 0){
+                printf("invalid output file name\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
             cmd->outputFile = malloc(strlen(token) + 1);
             if (cmd->outputFile == NULL){
                 printf("Memory allocation failed\n");
@@ -71,20 +80,50 @@ int parse(char* input, ParsedCommand* cmd){
                 return -1;
             }
             strcpy(cmd->outputFile, token);
-            if (strcmp(token, ">") == 0 || strcmp(token, ">>") == 0) {
-                printf("invalid output file name\n");
-                freeParsedCommand(cmd);
-                free(normalizedInput);
-                return -1;
-            }
 
             token = strtok(NULL, " \t\n");
-            if (token != NULL){
-                printf("Output redirection specified but extra arguments found\n");
+            
+            continue;
+        }
+
+        if (strcmp(token, "<") == 0){
+            if (cmd->inputRedirect){
+                printf("Multiple input redirections specified\n");
                 freeParsedCommand(cmd);
                 free(normalizedInput);
                 return -1;
             }
+            if (cmd->argc == 0){
+                printf("Input redirection specified but no command provided\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
+            cmd->inputRedirect = 1;
+            token = strtok(NULL, " \t\n");
+            if (token == NULL){
+                printf("Input redirection specified but no file provided\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
+            if (strcmp(token, ">") == 0 || strcmp(token, ">>") == 0 || strcmp(token, "<") == 0){
+                printf("invalid input file name\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
+            cmd->inputFile = malloc(strlen(token) + 1);
+            if (cmd->inputFile == NULL){
+                printf("Memory allocation failed\n");
+                freeParsedCommand(cmd);
+                free(normalizedInput);
+                return -1;
+            }
+            strcpy(cmd->inputFile, token);
+
+            token = strtok(NULL, " \t\n");
+            
             continue;
         }
         cmd->args[cmd->argc] = malloc(strlen(token) + 1);

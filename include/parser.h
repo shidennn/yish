@@ -8,6 +8,9 @@ typedef struct{
 	int outputRedirect;
 	int outputAppend;
 	char* outputFile;
+
+	int inputRedirect;
+	char* inputFile;
 }ParsedCommand;
 
 void freeParsedCommand(ParsedCommand* cmd);
